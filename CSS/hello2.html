@@ -1,0 +1,28 @@
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <script>
+            document.querySelector('form').addEventListener('submit',function(event){
+
+                // 报错！此时 <body> 里的 form 还没执行，querySelector 抓了个空
+                // JavaScript 的执行顺序与 C 语言类似，必须“先定义/加载，后使用”
+                let name = document.querySelector('#name').value;
+                alert('hello,' + name);
+                event.preventDefault();
+           });
+        </script>
+        <title>
+            hello,title
+        </title>
+    </head>
+    <body>
+        <form onsubmit="greet();return false;">
+
+            <!--经过“提炼”后的纯净 HTML 结构，删除了所有内联脚本-->
+            <input autocomplete="off" autofocus id="name" placeholder="Name" type="text">
+            <button type="submit">Greet</button>
+        </form>     
+    </body>
+</html>
+

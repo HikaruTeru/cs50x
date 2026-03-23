@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+            let input = document.querySelector('input');  // 选取输入框元素
+            
+            // 为输入框绑定键盘抬起事件
+            input.addEventListener('keyup', function() {
+                
+                // 选取显示欢迎信息的占位符元素
+                let name_placeholder = document.querySelector('#greeting');
+                
+                // 条件判断：检查输入框内是否有字符
+                if (input.value) {
+                    // 使用模板字面量实时更新内容
+                    name_placeholder.innerHTML = `hello, ${input.value}`;
+                } 
+                else {
+                    // 若输入框为空，显示默认信息
+                    name_placeholder.innerHTML = 'hello, whoever you are';
+                }
+                });
+            });
+        </script>
+        <title>
+            hello,title
+        </title>
+    </head>
+    <body>
+        <form>
+            <input autocomplete="off" autofocus id="name" placeholder="Name" type="text">
+        </form>
+        <p id="greeting"></p>
+    </body>
+</html>
+
+
+

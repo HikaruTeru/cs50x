@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+
+{% block body %}
+    <h1>Registrants</h1>
+    <table>
+        <thead>                         ← 表头
+            <tr>
+                <th>Name</th>           ← 第一列
+                <th>Sport</th>          ← 第二列
+                <th></th>               ← 第三列：故意留空，用来放注销按钮
+            </tr>
+        </thead>
+        <tbody>                         ← 表格主体
+            {% for registrant in registrants %}      ← 用 for 循环遍历字典列表
+                <tr>
+                    <td>{{ registrant.name }}</td>   ← 用点语法取出name/sport,填进表格显示
+                    <td>{{ registrant.sport }}</td>  ← 显示运动
+                    <td>                             ← 注销按钮在这里
+                        <form action="/deregister" method="post">
+                            <input name="id" type="hidden" value="{{ registrant.id }}">
+                            <button type="submit">Deregister</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

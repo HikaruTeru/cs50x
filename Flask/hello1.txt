@@ -1,0 +1,184 @@
+
+         ┌──────────┐        ┌──────────┐
+A ───────┤          ├─Sum1───┤          ├──── Sum
+B ───────┤Half Adder├        ┤Half Adder│
+         └────┬─────┘   Cin──┤          ├──┐
+              │Carry1        └────┬─────┘  │
+              │                   │Carry2  │
+              └──────[OR]─────────┘        │
+                       └───────────────── Cout
+
+————————————
+
+
+A0,B0 ──[Half Adder]──── Sum0
+                  │Carry
+A1,B1 ──[Full Adder]──── Sum1
+                  │Carry
+A2,B2 ──[Full Adder]──── Sum2
+         ...
+A7,B7 ──[Full Adder]──── Sum7
+                  │
+                Cout ──► 溢出标志（Overflow Flag）    
+
+
+操作              说明
+──────────────────────────────
+ADD               加法
+ADD with Carry    带进位加法
+SUBTRACT          减法
+SUB with Borrow   带借位减法
+INCREMENT (+1)    自增
+DECREMENT (-1)    自减
+PASS A            直接传输输入A
+NEGATE            取反（负数）                
+
+
+
+操作            说明
+─────────────────────────────
+AND             按位与
+OR              按位或
+NOT             按位取反
+XOR             按位异或
+检测是否为零     Zero Test
+检测是否为负数   Negative Test
+
+
+
+
+
+
+————————————
+        ┌─────────────────┐
+ A[8] ──┤                 ├── Result[8]
+ B[8] ──┤       ALU       ├── Zero Flag     (结果为0)
+OpCode──┤    (8-bit)      ├── Negative Flag (结果为负)
+        │                 ├── Overflow Flag (结果溢出)
+        └─────────────────┘
+
+OpCode（4位操作码）示例：
+  1000 → ADD
+  1100 → SUBTRACT
+
+
+
+Level 1：晶体管（Transistor）
+    ↓ 组合为
+Level 2：逻辑门（AND / OR / XOR / NOT）
+    ↓ 组合为
+Level 3：功能组件（Half Adder → Full Adder → Ripple Adder → ALU）
+
+
+存储器类型
+├── RAM（随机存取存储器） —— 易失性，断电数据丢失
+└── 持久存储器           —— 非易失性，断电数据保留
+
+
+A ──┬──[OR]──┬── Output
+    │    ↑   │
+    └────┘   │
+             └── (反馈)
+
+行为：
+  A=0 时，Output=0（初始状态）
+  A=1 时，Output 永久锁定为 1，无法复位
+
+A ──┬──[AND]──┬── Output
+    │     ↑   │
+    └─────┘   │
+              └── (反馈，初始需置1)
+
+
+行为：
+  A=0 时，Output 永久锁定为 0，无法置位
+
+SET   ──────────────────[OR]──┬── Output (Q)
+                          ↑   │
+RESET ──[NOT]──[AND]──────┘   │
+                  ↑           │
+                  └───────────┘ (反馈)
+
+真值表：
+┌───────┬───────┬──────────┐
+│  SET  │ RESET │ Output   │
+├───────┼───────┼──────────┤
+│   0   │   0   │ 保持原值  │
+│   1   │   0   │    1     │
+│   0   │   1   │    0     │
+│   1   │   1   │  未定义   │
+└───────┴───────┴──────────┘
+
+接口：
+┌────────────────┐
+│   DATA (D)  ───┤
+│                ├── Q (Output)
+│ WRITE_ENABLE───┤
+└────────────────┘
+
+行为：
+  WRITE_ENABLE = 0：Q 保持不变（锁定状态），DATA 无效
+  WRITE_ENABLE = 1：Q = DATA（允许写入）
+
+
+8 位寄存器结构：
+
+WRITE_ENABLE ──┬─────────────────────── ...
+               │
+D0 ──[Latch0]──┤
+D1 ──[Latch1]──┤
+D2 ──[Latch2]──┤
+...            │
+D7 ──[Latch7]──┘
+
+输出：Q0 Q1 Q2 Q3 Q4 Q5 Q6 Q7
+
+
+/your_project/
+├──── app.py
+├──── templates/
+│       ├──── layout.html
+│       └──── index.html
+└──── static/
+        ├──── images/
+        ├──── css/
+        └──── videos/
+
+
+/your_project
+│
+├── app.py              ← 核心入口，路由 & 逻辑
+│                          app = Flask(__name__)
+│
+├── config.py           ← 公开配置
+│                          调试模式、数据库地址等
+│
+├── /templates          ← HTML 模板（template_folder）
+│   ├── layout.html        基础模板（公共结构）
+│   ├── index.html         首页（只写差异内容）
+│   └── greet.html         问候页（只写差异内容）
+│
+├── /static             ← 静态资源（static_folder）
+│   ├── /images            图片
+│   ├── /css               样式表
+│   ├── /js                JavaScript
+│   └── /videos            视频
+│
+└── /instance           ← 私密配置（instance_path）
+    ├── config.py          真实密钥、敏感信息
+    └── database.db        本地数据库文件
+                           ⚠️ 不要上传到 GitHub
+
+
+
+┌─────────────────────────────┐
+│         HTTP 头部           │  ← 信封外面写的信息
+│  GET /search?q=cats         │    （URL、请求方法、浏览器类型等）
+│  Host: google.com           │
+│  ...                        │
+├─────────────────────────────┤
+│         请求体               │  ← 信封里面的内容
+│  （GET 请求这里是空的）       │
+└─────────────────────────────┘                          
+
+

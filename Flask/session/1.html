@@ -1,0 +1,26 @@
+{% extends "layout.html" %}
+
+{% block body %}
+
+    <h1>Register</h1>
+    <form action="/register" method="post">
+        <input autocomplete="off" autofocus name="name" placeholder="Name" type="text">
+        {% for sport in sports %}
+            <input name="sport" type="radio" value="{{ sport }}"> {{ sport }}
+        {% endfor %}
+
+        <HTTP/1.1 200 OK                                                ></HTTP>
+        <Content-Type: text/html                                    >
+        <Set-Cookie: session_id=abc123xyz; HttpOnly; Secure      ></Set-Cookie:>
+        
+        <button type="submit">Register</button>
+    </form>
+    
+{% endblock %}
+
+<GET /inbox HTTP/1.1            ></GET>
+<Host: gmail.com                  ></Host:>
+<Cookie: session_id=abc123xyz      ></Cookie:>
+
+
+

@@ -1,0 +1,86 @@
+
+
+
+
+/frosh_ims/
+├── app.py
+└── templates/
+    ├── layout.html
+    ├── index.html
+    ├── success.html
+    ├── failure.html
+    └── registrants.html
+
+
+
+用户提交表单 (POST /register)
+    ↓
+request.form.get() 提取字段
+    ↓
+registrants[name] = sport 写入内存字典
+    ↓
+访问 GET /registrants
+    ↓
+render_template() 将字典注入模板
+    ↓
+Jinja2 遍历字典渲染 HTML 列表
+
+
+# 注销：收到要删除的 id，从数据库删掉这条记录，跳回名单页
+@app.route("/deregister", methods=["POST"])
+def deregister():
+    id = request.form.get("id")  # 取出隐藏字段提交过来的值 "2"
+    if id:                       # 判断id不为空、不为零，是真实存在的数字，条件成立
+        db.execute("DELETE FROM registrants WHERE id = ?", id)
+        # 只删除 id=2 的那条记录；? 是占位符，防止 SQL 注入，实际执行时被替换成 2
+    return redirect("/registrants")
+
+
+
+    ## 完整数据流
+```
+数据库 books 表
+        ↓
+db.execute() 查出列表，传给模板
+        ↓
+模板遍历列表，每本书渲染成：
+    - <h2> 显示书名（给用户看）
+    - <input type="hidden"> 藏着 id（给服务器用）
+    - <button> 触发 POST /cart
+        ↓
+用户点击 Add to Cart
+        ↓
+表单把隐藏的 id 值 POST 到 /cart
+
+
+
+数据库 books 表
+        ↓
+index() 执行
+db.execute() 查出列表所有书，传给 books.html
+        ↓
+books.html 遍历列表，渲染每本书
+    - <h2> 显示书名（给用户看）
+    - <input type="hidden"> 隐藏 id 的表单（给服务器用）
+    - <button> 触发 POST /cart
+        ↓
+用户点击 Add to Cart，POST /cart，携带 id
+        ↓
+cart() 把 id 存入 session["cart"] 列表
+        ↓
+redirect 触发 GET /cart
+        ↓
+cart() 用 session["cart"] 里的 id 查数据库
+        ↓
+cart.html 渲染购物车内容
+
+
+
+## 九、本单元知识结构
+```
+布尔值 {0, 1}
+    └── 基本操作：AND, OR, NOT
+            └── 布尔表达式（公式）
+                    ├── 代入求值  →  真值表
+                    ├── 代数恒等式  →  代数化简
+                    └── 两种方式等价描述同一布尔函数

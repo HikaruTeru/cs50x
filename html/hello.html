@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>2026 新年快乐</title>
+    <style>
+        :root {
+            --primary-red: #bd0000;
+            --dark-red: #580000;
+            --gold: #ffd700;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: radial-gradient(circle at center, var(--primary-red) 0%, var(--dark-red) 100%);
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        /* 顶部装饰 */
+        .decor {
+            position: absolute;
+            top: 0;
+            width: 100%;
+            height: 100px;
+            background: linear-gradient(to bottom, rgba(255,215,0,0.2), transparent);
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        /* 主文字区域 */
+        .main-content {
+            position: absolute;
+            top: 45%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90%;
+            text-align: center;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .year {
+            font-size: 5rem;
+            font-weight: 900;
+            color: var(--gold);
+            margin: 0;
+            letter-spacing: 5px;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.6), 2px 2px 4px rgba(0,0,0,0.5);
+            animation: pulse 2s infinite alternate;
+        }
+
+        .title {
+            font-size: 1.8rem;
+            color: #fff;
+            margin-top: 10px;
+            font-weight: 300;
+            letter-spacing: 3px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .blessing {
+            margin-top: 30px;
+            color: var(--gold);
+            font-size: 1.1rem;
+            border-top: 1px solid var(--gold);
+            border-bottom: 1px solid var(--gold);
+            padding: 10px 0;
+            display: inline-block;
+            opacity: 0.9;
+        }
+
+        /* 点击提示 */
+        .tip {
+            position: absolute;
+            bottom: 15%;
+            width: 100%;
+            text-align: center;
+            color: rgba(255,255,255,0.6);
+            font-size: 0.9rem;
+            z-index: 10;
+            animation: fade 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); filter: brightness(1); }
+            to { transform: scale(1.05); filter: brightness(1.2); }
+        }
+
+        @keyframes fade {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="decor"></div>
+    
+    <div class="main-content">
+        <h1 class="year">2026</h1>
+        <div class="title">祝爸爸妈妈新年快乐</div>
+        <div class="blessing">平安喜乐 · 吉祥如意</div>
+    </div>
+
+    <div class="tip">颜颀祝爸爸妈妈健康平安！</div>
+
+    <canvas id="fireworksCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('fireworksCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width, height, particles = [];
+
+        function init() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+
+        window.addEventListener('resize', init);
+        init();
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 5 + 2;
+                this.vx = Math.cos(angle) * speed;
+                this.vy = Math.sin(angle) * speed;
+                this.life = 1.0;
+                this.decay = Math.random() * 0.015 + 0.015;
+                this.radius = Math.random() * 3 + 1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color.replace('opacity', this.life);
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = this.color.replace('opacity', '1');
+                ctx.fill();
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.05; // 重力
+                this.life -= this.decay;
+            }
+        }
+
+        function createFirework(x, y) {
+            const colors = [
+                'rgba(255, 215, 0, opacity)', // 金
+                'rgba(255, 255, 255, opacity)', // 白
+                'rgba(255, 100, 100, opacity)', // 亮红
+                'rgba(255, 200, 50, opacity)'  // 橙金
+            ];
+            const color = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < 40; i++) {
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        function loop() {
+            // 黑色带透明度的背景，形成拖尾
+            ctx.fillStyle = 'rgba(110, 0, 0, 0.2)'; 
+            ctx.fillRect(0, 0, width, height);
+
+            particles = particles.filter(p => p.life > 0);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            // 偶尔自动触发
+            if (Math.random() < 0.03) {
+                createFirework(Math.random() * width, Math.random() * height * 0.7);
+            }
+
+            requestAnimationFrame(loop);
+        }
+
+        // 交互：支持手指触摸和点击
+        const handleInteraction = (e) => {
+            const x = e.touches ? e.touches[0].clientX : e.clientX;
+            const y = e.touches ? e.touches[0].clientY : e.clientY;
+            createFirework(x, y);
+        };
+
+        window.addEventListener('mousedown', handleInteraction);
+        window.addEventListener('touchstart', handleInteraction);
+
+        loop();
+    </script>
+</body>
+</html>
